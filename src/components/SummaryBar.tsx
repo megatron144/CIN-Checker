@@ -117,7 +117,7 @@ export function SummaryBar({ counts, activeFilter, onSelectFilter }: SummaryBarP
               </span>
             </div>
 
-            <div className={`mt-2 text-3xl font-bold tracking-tight ${card.valueColor}`}>
+            <div className={`mt-2 font-mono text-[28px] font-semibold tracking-tight tabular-nums ${card.valueColor}`}>
               <AnimatedNumber value={card.value} />
             </div>
           </button>

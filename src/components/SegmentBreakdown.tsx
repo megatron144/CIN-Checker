@@ -212,12 +212,12 @@ export function SegmentBreakdown({ item }: SegmentBreakdownProps) {
             Segment Breakdown
           </span>
           <span className="text-[11px] text-slate-400 dark:text-slate-500">·</span>
-          <span className="text-[11px] font-medium tabular-nums text-slate-500 dark:text-slate-400">
-            Line {item.lineNumber}
+          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            Line <span className="font-mono tabular-nums">{item.lineNumber}</span>
           </span>
           {item.isDuplicate && item.duplicateOfLine !== null && (
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-[#D97706] ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30">
-              Duplicate of line {item.duplicateOfLine}
+              Duplicate of line <span className="font-mono tabular-nums">{item.duplicateOfLine}</span>
             </span>
           )}
         </div>
@@ -230,7 +230,8 @@ export function SegmentBreakdown({ item }: SegmentBreakdownProps) {
                 : 'bg-rose-50 text-[#E11D48] ring-rose-200 dark:bg-rose-500/10 dark:text-rose-300 dark:ring-rose-500/30'
             }`}
           >
-            Length: {item.value.length} / {expectedLengthLabel}
+            Length: <span className="font-mono tabular-nums">{item.value.length}</span> /{' '}
+            <span className="font-mono tabular-nums">{expectedLengthLabel}</span>
           </span>
           {item.wasNormalized && (
             <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600 ring-1 ring-inset ring-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
@@ -263,7 +264,7 @@ export function SegmentBreakdown({ item }: SegmentBreakdownProps) {
                   {meta.position}
                 </span>
               </div>
-              <div className="my-1.5 font-mono text-base font-semibold tracking-wider">
+              <div className="my-1.5 font-mono text-base font-semibold tracking-wide">
                 {segment.text}
               </div>
               <div

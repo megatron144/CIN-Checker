@@ -482,8 +482,10 @@ export function App() {
                 >
                   Identifiers
                 </label>
-                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {enteredLineCount.toLocaleString()}{' '}
+                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  <span className="font-mono tabular-nums">
+                    {enteredLineCount.toLocaleString()}
+                  </span>{' '}
                   {enteredLineCount === 1 ? 'line' : 'lines'} entered
                 </span>
 
@@ -692,7 +694,7 @@ export function App() {
                 className="w-12 shrink-0 overflow-hidden border-r border-[#E2E8F0] bg-slate-100/70 py-3 pr-2.5 text-right font-mono text-xs leading-6 text-slate-400 select-none dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-600"
                 style={{ maxHeight: '360px' }}
               >
-                <pre className="m-0 font-mono text-xs leading-6">{gutterText}</pre>
+                <pre className="m-0 font-mono text-xs leading-6 tabular-nums">{gutterText}</pre>
               </div>
               <textarea
                 ref={textareaRef}
@@ -709,7 +711,7 @@ export function App() {
                     ? 'Paste CINs, LLPINs, or messy Excel / CSV rows — auto-extracts & normalizes\n\ne.g.\nTata Steel Ltd, l27100 mh1907plc000260, Mumbai\nL01631KA2010PTC096843\naad8585'
                     : 'Paste one CIN or LLPIN per line (auto-trims & uppercases)\n\ne.g.\nL01631KA2010PTC096843\nL46524DL1993PLC054086\nAAA-1234'
                 }
-                className="min-h-[216px] max-h-[360px] w-full resize-y bg-transparent px-4 py-3 font-mono text-[13px] leading-6 text-[#0F172A] placeholder:font-sans placeholder:text-xs placeholder:leading-6 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
+                className="min-h-[216px] max-h-[360px] w-full resize-y bg-transparent px-4 py-3 font-mono text-[13px] tracking-wide leading-6 text-[#0F172A] placeholder:font-sans placeholder:text-xs placeholder:tracking-normal placeholder:leading-6 placeholder:text-slate-400 focus:outline-none dark:text-slate-100 dark:placeholder:text-slate-500"
               />
             </div>
 
@@ -762,7 +764,7 @@ export function App() {
                   >
                     <span>{pill.label}</span>
                     <span
-                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
+                      className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums ${
                         isActive
                           ? 'bg-white/20 text-white'
                           : 'bg-white text-slate-500 dark:bg-slate-900 dark:text-slate-400'
@@ -782,7 +784,13 @@ export function App() {
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:ml-1 sm:min-h-0 sm:px-2.5 cursor-pointer dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                 >
                   <CopyMinus className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Remove duplicates ({batch.stats.duplicates})</span>
+                  <span>
+                    Remove duplicates (
+                    <span className="font-mono tabular-nums">
+                      {batch.stats.duplicates.toLocaleString()}
+                    </span>
+                    )
+                  </span>
                 </button>
               )}
             </div>
@@ -865,12 +873,12 @@ export function App() {
             {parsedResults.length > 0 && filteredResults.length !== parsedResults.length && (
               <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
                 Showing{' '}
-                <span className="font-semibold text-[#0F172A] dark:text-white">
-                  {filteredResults.length}
+                <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-white">
+                  {filteredResults.length.toLocaleString()}
                 </span>{' '}
                 of{' '}
-                <span className="font-semibold text-[#0F172A] dark:text-white">
-                  {parsedResults.length}
+                <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-white">
+                  {parsedResults.length.toLocaleString()}
                 </span>{' '}
                 entries
               </p>

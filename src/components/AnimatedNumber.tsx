@@ -50,5 +50,5 @@ export function AnimatedNumber({ value, duration = 320 }: AnimatedNumberProps) {
     return () => window.cancelAnimationFrame(frameId);
   }, [value, duration]);
 
-  return <span className="tabular-nums">{displayValue}</span>;
+  return <span className="font-mono tabular-nums">{displayValue.toLocaleString()}</span>;
 }

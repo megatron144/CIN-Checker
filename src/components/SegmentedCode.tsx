@@ -13,7 +13,7 @@ interface SegmentedCodeProps {
 export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
   if (isValid) {
     return (
-      <span className="inline-flex flex-wrap items-center font-mono text-[13px] font-medium tracking-[0.02em] leading-tight text-[#0F172A] dark:text-slate-100">
+      <span className="inline-flex flex-wrap items-center font-mono text-[13px] font-medium tracking-wide leading-tight text-[#0F172A] dark:text-slate-100">
         {segments.map((segment, index) => (
           <span key={`${index}-${segment.label}`} title={segment.label}>
             {segment.text}
@@ -24,7 +24,7 @@ export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
   }
 
   return (
-    <span className="inline-flex flex-wrap items-center gap-1 font-mono text-[12px] leading-none">
+    <span className="inline-flex flex-wrap items-center gap-1 font-mono text-[12px] tracking-wide leading-none">
       {segments.map((segment, index) => {
         if (segment.valid) {
           return (
