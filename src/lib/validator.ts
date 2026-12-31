@@ -5,3 +5,4 @@ export * from './dedupe';
 export * from './validate';
 export * from './pipeline';
 export * from './verify';
+export * from './fileImport';

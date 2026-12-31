@@ -1,23 +1,34 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertCircle,
   Check,
   Copy,
   CopyMinus,
   CornerDownLeft,
   Download,
+  FileSpreadsheet,
   Moon,
   Search,
   Sparkles,
   Sun,
   Trash2,
+  Upload,
   Wand2,
   X,
 } from 'lucide-react';
+import { ImportDropdown } from './components/ImportDropdown';
 import { PaginationBar } from './components/PaginationBar';
 import { ResultsTable } from './components/ResultsTable';
 import { SummaryBar, type FilterKey, type SummaryCounts } from './components/SummaryBar';
 import { QUICK_SAMPLE_10, SAMPLE_DATA } from './data/sampleData';
 import { deduplicateRawInput } from './lib/dedupe';
+import {
+  ALL_COLUMNS_OPTION,
+  MAX_IMPORT_ROWS,
+  extractTextFromSheet,
+  parseSpreadsheetFile,
+  type ParsedWorkbook,
+} from './lib/fileImport';
 import { processIdentifiers } from './lib/pipeline';
 import { buildTsv, downloadCsvFile } from './utils/export';
 
@@ -53,6 +64,15 @@ export function App() {
   const [copied, setCopied] = useState<boolean>(false);
   const [sampleLoaded, setSampleLoaded] = useState<boolean>(false);
   const [validatedPulse, setValidatedPulse] = useState<boolean>(false);
+  const [isDraggingFile, setIsDraggingFile] = useState<boolean>(false);
+  const [isImportingFile, setIsImportingFile] = useState<boolean>(false);
+  const [importedWorkbook, setImportedWorkbook] = useState<ParsedWorkbook | null>(null);
+  const [selectedSheetName, setSelectedSheetName] = useState<string>('');
+  const [selectedColumn, setSelectedColumn] = useState<string>(ALL_COLUMNS_OPTION);
+  const [importBanner, setImportBanner] = useState<{
+    kind: 'success' | 'error';
+    message: string;
+  } | null>(null);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark';
@@ -65,6 +85,7 @@ export function App() {
   const gutterRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const resultsRef = useRef<HTMLElement | null>(null);
+  const dragDepthRef = useRef<number>(0);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -227,11 +248,143 @@ export function App() {
     }
   };
 
+  const activeSheet =
+    importedWorkbook && selectedSheetName
+      ? (importedWorkbook.sheets[selectedSheetName] ?? null)
+      : null;
+
+  const applySheetSelection = (
+    workbook: ParsedWorkbook,
+    sheetName: string,
+    columnValue: string,
+  ) => {
+    const sheet = workbook.sheets[sheetName];
+    if (!sheet) return;
+
+    const { text, entryCount } = extractTextFromSheet(sheet, columnValue);
+    setSelectedSheetName(sheetName);
+    setSelectedColumn(columnValue);
+    setRawInput(text);
+    setActiveFilter('all');
+    setSearchQuery('');
+    setCurrentPage(1);
+
+    if (entryCount === 0) {
+      setImportBanner({
+        kind: 'error',
+        message: `No readable CIN/LLPIN entries found in "${workbook.fileName}" (${sheetName}). Try choosing a different column or sheet.`,
+      });
+      return;
+    }
+
+    const truncatedNote = sheet.truncated
+      ? ` — showing first ${MAX_IMPORT_ROWS.toLocaleString()} of ${sheet.totalRowCount.toLocaleString()} rows`
+      : '';
+
+    setImportBanner({
+      kind: 'success',
+      message: `Imported ${entryCount.toLocaleString()} ${entryCount === 1 ? 'entry' : 'entries'} from ${workbook.fileName} (${sheetName})${truncatedNote}`,
+    });
+  };
+
+  const handleFileImport = async (file: File) => {
+    setIsImportingFile(true);
+    setImportBanner(null);
+
+    try {
+      const workbook = await parseSpreadsheetFile(file);
+      const firstNonEmptySheetName =
+        workbook.sheetNames.find((name) => (workbook.sheets[name]?.rows.length ?? 0) > 0) ??
+        workbook.sheetNames[0];
+      const firstSheet = workbook.sheets[firstNonEmptySheetName];
+
+      setImportedWorkbook(workbook);
+      const defaultColumn =
+        firstSheet && firstSheet.detectedColumnIndex !== null
+          ? String(firstSheet.detectedColumnIndex)
+          : ALL_COLUMNS_OPTION;
+
+      applySheetSelection(workbook, firstNonEmptySheetName, defaultColumn);
+    } catch (error) {
+      setImportedWorkbook(null);
+      setSelectedSheetName('');
+      setSelectedColumn(ALL_COLUMNS_OPTION);
+      setImportBanner({
+        kind: 'error',
+        message:
+          error instanceof Error
+            ? error.message
+            : 'Unable to import this file. Please try a valid .csv, .xlsx, or .xls file.',
+      });
+    } finally {
+      setIsImportingFile(false);
+    }
+  };
+
+  const handleSheetChange = (nextSheetName: string) => {
+    if (!importedWorkbook) return;
+    const sheet = importedWorkbook.sheets[nextSheetName];
+    if (!sheet) return;
+    const defaultCol =
+      sheet.detectedColumnIndex !== null ? String(sheet.detectedColumnIndex) : ALL_COLUMNS_OPTION;
+    applySheetSelection(importedWorkbook, nextSheetName, defaultCol);
+  };
+
+  const handleColumnChange = (nextColumn: string) => {
+    if (!importedWorkbook || !selectedSheetName) return;
+    applySheetSelection(importedWorkbook, selectedSheetName, nextColumn);
+  };
+
+  const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current += 1;
+    if (e.dataTransfer.types.includes('Files')) {
+      setIsDraggingFile(true);
+    }
+  };
+
+  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer.types.includes('Files')) {
+      e.dataTransfer.dropEffect = 'copy';
+      if (!isDraggingFile) {
+        setIsDraggingFile(true);
+      }
+    }
+  };
+
+  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+    if (dragDepthRef.current === 0) {
+      setIsDraggingFile(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragDepthRef.current = 0;
+    setIsDraggingFile(false);
+
+    const file = e.dataTransfer.files?.[0];
+    if (file) {
+      void handleFileImport(file);
+    }
+  };
+
   const handleClear = () => {
     setRawInput('');
     setActiveFilter('all');
     setSearchQuery('');
     setCurrentPage(1);
+    setImportedWorkbook(null);
+    setSelectedSheetName('');
+    setSelectedColumn(ALL_COLUMNS_OPTION);
+    setImportBanner(null);
     try {
       window.localStorage.removeItem(INPUT_STORAGE_KEY);
     } catch {
@@ -365,6 +518,16 @@ export function App() {
               </div>
 
               <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+                <ImportDropdown
+                  onSelectFile={(file) => {
+                    void handleFileImport(file);
+                  }}
+                  onFocusDropzone={() => {
+                    textareaRef.current?.focus();
+                  }}
+                  isImporting={isImportingFile}
+                />
+
                 <button
                   type="button"
                   onClick={handleLoadSample}
@@ -425,8 +588,104 @@ export function App() {
               </div>
             </div>
 
-            {/* Editor wrapper with soft focus glow & synced line-number gutter */}
-            <div className="flex overflow-hidden rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] transition-all focus-within:border-[#4F46E5] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#4F46E5]/10 dark:border-slate-700/80 dark:bg-slate-950/60 dark:focus-within:border-indigo-400 dark:focus-within:bg-slate-950 dark:focus-within:ring-indigo-500/20">
+            {/* Dismissible Import Status / Error Banner */}
+            {importBanner && (
+              <div
+                role={importBanner.kind === 'error' ? 'alert' : 'status'}
+                className={`mb-3 flex items-start justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs ${
+                  importBanner.kind === 'success'
+                    ? 'border-emerald-200 bg-emerald-50/90 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-200'
+                    : 'border-rose-200 bg-rose-50/90 text-[#E11D48] dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'
+                }`}
+              >
+                <div className="flex items-start gap-2">
+                  {importBanner.kind === 'error' ? (
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  )}
+                  <span className="leading-relaxed">{importBanner.message}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setImportBanner(null)}
+                  aria-label="Dismiss import message"
+                  className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md opacity-70 transition hover:bg-black/5 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer dark:hover:bg-white/10"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
+            {/* Inline Sheet & Column Selectors for imported multi-sheet / multi-column files */}
+            {importedWorkbook &&
+              activeSheet &&
+              (importedWorkbook.sheetNames.length > 1 || activeSheet.headers.length > 1) && (
+                <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-950/60">
+                  {importedWorkbook.sheetNames.length > 1 && (
+                    <label className="flex items-center gap-2 text-slate-600 dark:text-slate-300">
+                      <span className="font-medium whitespace-nowrap">Sheet:</span>
+                      <select
+                        value={selectedSheetName}
+                        onChange={(e) => handleSheetChange(e.target.value)}
+                        className="min-h-[44px] rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 sm:min-h-0 sm:h-8 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        {importedWorkbook.sheetNames.map((name) => (
+                          <option key={name} value={name}>
+                            {name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+
+                  {activeSheet.headers.length > 1 && (
+                    <label className="flex min-w-0 flex-1 items-center gap-2 text-slate-600 sm:flex-initial dark:text-slate-300">
+                      <span className="font-medium whitespace-nowrap">Column:</span>
+                      <select
+                        value={selectedColumn}
+                        onChange={(e) => handleColumnChange(e.target.value)}
+                        className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-medium text-[#0F172A] focus:border-[#4F46E5] focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 sm:min-h-0 sm:h-8 sm:max-w-[260px] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      >
+                        <option value={ALL_COLUMNS_OPTION}>All columns (Smart Extract)</option>
+                        {activeSheet.headers.map((header, idx) => (
+                          <option key={`${idx}-${header}`} value={String(idx)}>
+                            {header}
+                            {activeSheet.detectedColumnIndex === idx ? ' (detected)' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                </div>
+              )}
+
+            {/* Editor wrapper with drag-and-drop highlight, soft focus glow & synced line-number gutter */}
+            <div
+              onDragEnter={handleDragEnter}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              className={`relative flex overflow-hidden rounded-xl border transition-all ${
+                isDraggingFile
+                  ? 'border-2 border-dashed border-[#4F46E5] bg-indigo-50/70 ring-4 ring-[#4F46E5]/15 dark:border-indigo-400 dark:bg-indigo-500/10'
+                  : 'border-[#E2E8F0] bg-[#F8FAFC] focus-within:border-[#4F46E5] focus-within:bg-white focus-within:ring-4 focus-within:ring-[#4F46E5]/10 dark:border-slate-700/80 dark:bg-slate-950/60 dark:focus-within:border-indigo-400 dark:focus-within:bg-slate-950 dark:focus-within:ring-indigo-500/20'
+              }`}
+            >
+              {isDraggingFile && (
+                <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-indigo-50/85 text-center backdrop-blur-[1px] dark:bg-slate-950/85">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#4F46E5] shadow-sm ring-1 ring-indigo-200 dark:bg-slate-900 dark:text-indigo-300 dark:ring-indigo-500/40">
+                    <Upload className="h-5 w-5" aria-hidden="true" />
+                  </div>
+                  <p className="text-sm font-semibold text-[#4F46E5] dark:text-indigo-300">
+                    Drop CSV or Excel file to import
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    .csv, .xlsx, or .xls — processed locally in your browser
+                  </p>
+                </div>
+              )}
+
               <div
                 ref={gutterRef}
                 aria-hidden="true"
