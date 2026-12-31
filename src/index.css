@@ -19,6 +19,10 @@
   }
 }
 
+.font-mono {
+  font-feature-settings: "zero" 0;
+}
+
 @keyframes drawer-reveal {
   from {
     opacity: 0;

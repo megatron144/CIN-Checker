@@ -274,11 +274,8 @@ export function ResultsTable({
                           )}
 
                           {item.isDuplicate && item.duplicateOfLine !== null && (
-                            <span className="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-[#D97706] ring-1 ring-inset ring-amber-200/90 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30">
-                              Duplicate of line{' '}
-                              <span className="ml-1 font-mono tabular-nums">
-                                {item.duplicateOfLine}
-                              </span>
+                            <span className="inline-flex shrink-0 items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#D97706] ring-1 ring-inset ring-amber-200/90 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30">
+                              Duplicate of line {item.duplicateOfLine}
                             </span>
                           )}
                         </div>
@@ -312,7 +309,7 @@ export function ResultsTable({
                                     : item.stateCode}
                                 </span>
                               </span>
-                              <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                              <span className="inline-flex items-center gap-1 tabular-nums">
                                 <Tag
                                   className="h-3 w-3 text-slate-400 dark:text-slate-500"
                                   aria-hidden="true"
@@ -362,9 +359,9 @@ export function ResultsTable({
                       </td>
 
                       {/* Column 4: Year of Incorporation (N/A for LLPs) */}
-                      <td className="px-4 py-4 whitespace-nowrap font-mono text-[13px] font-medium tabular-nums">
+                      <td className="px-4 py-4 whitespace-nowrap text-[13px] font-medium tabular-nums">
                         {isLLPOrUnknown ? (
-                          <span className="font-sans text-xs font-medium text-slate-400 dark:text-slate-500">
+                          <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
                             N/A
                           </span>
                         ) : item.incorporationYear !== null ? (
@@ -554,11 +551,8 @@ export function ResultsTable({
                       </span>
                     )}
                     {item.isDuplicate && item.duplicateOfLine !== null && (
-                      <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-[#D97706] ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30">
-                        Duplicate of line{' '}
-                        <span className="ml-1 font-mono tabular-nums">
-                          {item.duplicateOfLine}
-                        </span>
+                      <span className="inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-[#D97706] ring-1 ring-inset ring-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30">
+                        Duplicate of line {item.duplicateOfLine}
                       </span>
                     )}
                   </div>
@@ -588,7 +582,7 @@ export function ResultsTable({
                             : item.stateCode}
                         </span>
                       </span>
-                      <span className="inline-flex items-center gap-1 font-mono tabular-nums">
+                      <span className="inline-flex items-center gap-1 tabular-nums">
                         <Tag className="h-3 w-3 text-slate-400" aria-hidden="true" />
                         <span>NIC {item.nicCode}</span>
                       </span>
@@ -613,9 +607,9 @@ export function ResultsTable({
                     <dt className="text-[10px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                       Year
                     </dt>
-                    <dd className="mt-0.5 font-mono font-medium tabular-nums text-[#0F172A] dark:text-slate-200">
+                    <dd className="mt-0.5 font-medium tabular-nums text-[#0F172A] dark:text-slate-200">
                       {isLLPOrUnknown ? (
-                        <span className="font-sans text-slate-400 dark:text-slate-500">N/A</span>
+                        <span className="text-slate-400 dark:text-slate-500">N/A</span>
                       ) : item.incorporationYear !== null ? (
                         item.incorporationYear
                       ) : (

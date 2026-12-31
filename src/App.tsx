@@ -482,10 +482,8 @@ export function App() {
                 >
                   Identifiers
                 </label>
-                <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  <span className="font-mono tabular-nums">
-                    {enteredLineCount.toLocaleString()}
-                  </span>{' '}
+                <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                  {enteredLineCount.toLocaleString()}{' '}
                   {enteredLineCount === 1 ? 'line' : 'lines'} entered
                 </span>
 
@@ -691,10 +689,10 @@ export function App() {
               <div
                 ref={gutterRef}
                 aria-hidden="true"
-                className="w-12 shrink-0 overflow-hidden border-r border-[#E2E8F0] bg-slate-100/70 py-3 pr-2.5 text-right font-mono text-xs leading-6 text-slate-400 select-none dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-600"
+                className="w-12 shrink-0 overflow-hidden border-r border-[#E2E8F0] bg-slate-100/70 py-3 pr-2.5 text-right text-xs leading-6 text-slate-400 select-none dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-600"
                 style={{ maxHeight: '360px' }}
               >
-                <pre className="m-0 font-mono text-xs leading-6 tabular-nums">{gutterText}</pre>
+                <pre className="m-0 font-sans text-xs leading-6 tabular-nums">{gutterText}</pre>
               </div>
               <textarea
                 ref={textareaRef}
@@ -764,7 +762,7 @@ export function App() {
                   >
                     <span>{pill.label}</span>
                     <span
-                      className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold leading-none tabular-nums ${
+                      className={`rounded-md px-1.5 py-0.5 text-[10px] font-semibold leading-none tabular-nums ${
                         isActive
                           ? 'bg-white/20 text-white'
                           : 'bg-white text-slate-500 dark:bg-slate-900 dark:text-slate-400'
@@ -786,7 +784,7 @@ export function App() {
                   <CopyMinus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>
                     Remove duplicates (
-                    <span className="font-mono tabular-nums">
+                    <span className="tabular-nums">
                       {batch.stats.duplicates.toLocaleString()}
                     </span>
                     )
@@ -873,11 +871,11 @@ export function App() {
             {parsedResults.length > 0 && filteredResults.length !== parsedResults.length && (
               <p className="mb-2 text-xs text-slate-500 dark:text-slate-400">
                 Showing{' '}
-                <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-white">
+                <span className="font-semibold tabular-nums text-[#0F172A] dark:text-white">
                   {filteredResults.length.toLocaleString()}
                 </span>{' '}
                 of{' '}
-                <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-white">
+                <span className="font-semibold tabular-nums text-[#0F172A] dark:text-white">
                   {parsedResults.length.toLocaleString()}
                 </span>{' '}
                 entries

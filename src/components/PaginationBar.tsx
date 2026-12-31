@@ -49,11 +49,11 @@ export function PaginationBar({
     >
       <p className="text-xs text-slate-600 dark:text-slate-400">
         Showing{' '}
-        <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-white">
+        <span className="font-semibold tabular-nums text-[#0F172A] dark:text-white">
           {startIndex.toLocaleString()}–{endIndex.toLocaleString()}
         </span>{' '}
         of{' '}
-        <span className="font-mono font-semibold tabular-nums text-[#0F172A] dark:text-white">
+        <span className="font-semibold tabular-nums text-[#0F172A] dark:text-white">
           {totalItems.toLocaleString()}
         </span>{' '}
         {totalItems === 1 ? 'entry' : 'entries'}
@@ -81,9 +81,9 @@ export function PaginationBar({
                 }
               }}
               aria-label={`Jump to page between 1 and ${totalPages}`}
-              className="min-h-[44px] w-16 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-center font-mono text-xs font-medium tabular-nums text-[#0F172A] transition focus:border-[#4F46E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 sm:min-h-0 sm:h-8 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:focus:border-indigo-400"
+              className="min-h-[44px] w-16 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-center text-xs font-medium tabular-nums text-[#0F172A] transition focus:border-[#4F46E5] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/15 sm:min-h-0 sm:h-8 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:focus:border-indigo-400"
             />
-            <span className="font-mono tabular-nums text-slate-400 dark:text-slate-500">
+            <span className="tabular-nums text-slate-400 dark:text-slate-500">
               / {totalPages.toLocaleString()}
             </span>
           </div>
