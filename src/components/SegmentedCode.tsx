@@ -1,24 +1,37 @@
-import type { CodeSegment } from '../utils/validator';
+import type { CodeSegment } from '../lib/types';
 
 interface SegmentedCodeProps {
   segments: CodeSegment[];
   isValid: boolean;
 }
 
+/**
+ * Renders valid identifiers as clean continuous monospace text for fast scanning,
+ * and invalid identifiers as inline color-coded bracketed segment pills so broken
+ * segments pop immediately while valid segments remain muted/neutral.
+ */
 export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
+  if (isValid) {
+    return (
+      <span className="inline-flex flex-wrap items-center font-mono text-[13px] font-medium tracking-[0.02em] leading-tight text-[#0F172A] dark:text-slate-100">
+        {segments.map((segment, index) => (
+          <span key={`${index}-${segment.label}`} title={segment.label}>
+            {segment.text}
+          </span>
+        ))}
+      </span>
+    );
+  }
+
   return (
-    <span className="inline-flex flex-wrap items-center font-mono text-[13px] font-medium tracking-[0.02em] leading-tight">
+    <span className="inline-flex flex-wrap items-center gap-1 font-mono text-[12px] leading-none">
       {segments.map((segment, index) => {
         if (segment.valid) {
           return (
             <span
               key={`${index}-${segment.label}`}
               title={segment.label}
-              className={
-                isValid
-                  ? 'text-[#0F172A] dark:text-slate-100'
-                  : 'text-slate-600 dark:text-slate-300'
-              }
+              className="rounded border border-slate-200 bg-slate-100/80 px-1.5 py-0.5 font-medium text-slate-500 dark:border-slate-700/80 dark:bg-slate-800/70 dark:text-slate-400"
             >
               {segment.text}
             </span>
@@ -29,7 +42,7 @@ export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
           <span
             key={`${index}-${segment.label}`}
             title={segment.error ?? `Invalid ${segment.label.toLowerCase()}`}
-            className="mx-[1px] rounded-[4px] bg-rose-100 px-[3px] py-[1px] font-semibold text-[#E11D48] ring-1 ring-inset ring-rose-300 underline decoration-[#E11D48] decoration-2 underline-offset-2 dark:bg-rose-500/20 dark:text-rose-300 dark:ring-rose-500/40 dark:decoration-rose-400"
+            className="rounded border border-rose-500 bg-rose-50 px-1.5 py-0.5 font-semibold text-rose-700 dark:border-rose-400 dark:bg-rose-500/15 dark:text-rose-300"
           >
             {segment.text}
           </span>

@@ -136,7 +136,9 @@ function validateCIN(
           ? `Year (pos 9–12) expected 4 digits, got ${yearPart.length} ("${yearPart}")`
           : !isFourDigits
             ? `Year (pos 9–12) must be 4 digits, got "${yearPart}"`
-            : `Year (pos 9–12) ${parsedYear} must be between ${MIN_INCORPORATION_YEAR} and ${maxYear}`;
+            : parsedYear > maxYear
+              ? `Position 9–12: Year ${parsedYear} cannot be in the future (max ${maxYear})`
+              : `Position 9–12: Year ${parsedYear} cannot be earlier than ${MIN_INCORPORATION_YEAR}`;
       errors.push(msg);
       segments.push({ text: yearPart, valid: false, label: 'Incorporation year', error: msg });
     }

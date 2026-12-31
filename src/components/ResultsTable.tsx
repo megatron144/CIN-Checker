@@ -18,7 +18,7 @@ interface ResultsTableProps {
   rows: ParsedIdentifier[];
   totalCount: number;
   onResetFilters: () => void;
-  onLoadSample: () => void;
+  onLoadQuickSample: () => void;
 }
 
 async function copyText(text: string): Promise<void> {
@@ -41,7 +41,7 @@ export function ResultsTable({
   rows,
   totalCount,
   onResetFilters,
-  onLoadSample,
+  onLoadQuickSample,
 }: ResultsTableProps) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -60,35 +60,94 @@ export function ResultsTable({
   };
 
   if (rows.length === 0) {
+    if (totalCount === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E2E8F0] bg-white px-6 py-14 text-center shadow-sm sm:py-16 dark:border-slate-800 dark:bg-slate-900">
+          {/* Minimal document + shield SVG illustration */}
+          <svg
+            viewBox="0 0 88 80"
+            fill="none"
+            aria-hidden="true"
+            className="mb-5 h-20 w-22"
+          >
+            <rect
+              x="16"
+              y="8"
+              width="46"
+              height="60"
+              rx="8"
+              className="fill-slate-100 stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-600"
+              strokeWidth="1.5"
+            />
+            <rect
+              x="25"
+              y="22"
+              width="28"
+              height="4"
+              rx="2"
+              className="fill-slate-300 dark:fill-slate-600"
+            />
+            <rect
+              x="25"
+              y="32"
+              width="22"
+              height="4"
+              rx="2"
+              className="fill-slate-200 dark:fill-slate-700"
+            />
+            <rect
+              x="25"
+              y="42"
+              width="16"
+              height="4"
+              rx="2"
+              className="fill-slate-200 dark:fill-slate-700"
+            />
+            <path
+              d="M60 36L74 41.5V52.5C74 61.5 68 68.5 60 71C52 68.5 46 61.5 46 52.5V41.5L60 36Z"
+              className="fill-indigo-50 stroke-[#4F46E5] dark:fill-indigo-500/15 dark:stroke-indigo-400"
+              strokeWidth="1.75"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M54.5 53.2L58.4 57L65.8 49"
+              className="stroke-[#4F46E5] dark:stroke-indigo-300"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+
+          <p className="max-w-md text-sm font-medium text-slate-600 sm:text-[15px] dark:text-slate-300">
+            Paste Indian CINs or LLPINs above to validate and decode them instantly.
+          </p>
+
+          <button
+            type="button"
+            onClick={onLoadQuickSample}
+            className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#4F46E5] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#4338CA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 active:scale-[0.98] cursor-pointer dark:focus-visible:ring-offset-slate-900"
+          >
+            Try with 10 real sample codes
+          </button>
+        </div>
+      );
+    }
+
     return (
       <div className="rounded-xl border border-dashed border-[#CBD5E1] bg-white px-6 py-14 text-center shadow-sm dark:border-slate-700 dark:bg-slate-900">
         <p className="text-sm font-semibold text-[#0F172A] dark:text-slate-100">
-          {totalCount === 0
-            ? 'No identifiers validated yet'
-            : 'No entries match your current filter or search'}
+          No entries match your current filter or search
         </p>
         <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-          {totalCount === 0
-            ? 'Paste CINs, LLPINs, or messy Excel/CSV rows into the box above to see instant validation results and segment breakdowns.'
-            : 'Try clearing the search query or switching back to the All filter.'}
+          Try clearing the search query or switching back to the All filter.
         </p>
-        {totalCount === 0 ? (
-          <button
-            type="button"
-            onClick={onLoadSample}
-            className="mt-5 inline-flex items-center rounded-lg bg-[#4F46E5] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#4338CA] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 active:scale-[0.98] cursor-pointer dark:focus-visible:ring-offset-slate-900"
-          >
-            Load Sample Data
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onResetFilters}
-            className="mt-5 inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            Reset filters
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={onResetFilters}
+          className="mt-5 inline-flex min-h-[44px] items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:min-h-0 sm:py-1.5 cursor-pointer dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          Reset filters
+        </button>
       </div>
     );
   }
@@ -436,7 +495,13 @@ export function ResultsTable({
 
                 {/* Identifier + copy + verify icons (fits 21-char CIN cleanly on 375px) */}
                 <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] px-2.5 py-2 dark:bg-slate-800/70">
-                  <div className="min-w-0 overflow-hidden break-all text-[12px] [&>span]:text-[12px] [&>span]:tracking-normal">
+                  <div
+                    className={`min-w-0 flex-1 ${
+                      item.isValid
+                        ? 'overflow-hidden break-all [&>span]:text-[12px] [&>span]:tracking-normal'
+                        : 'break-words'
+                    }`}
+                  >
                     <SegmentedCode segments={item.segments} isValid={item.isValid} />
                   </div>
                   <div className="flex shrink-0 items-center gap-0.5">

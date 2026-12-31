@@ -13,9 +13,10 @@ import {
   Wand2,
   X,
 } from 'lucide-react';
+import { PaginationBar } from './components/PaginationBar';
 import { ResultsTable } from './components/ResultsTable';
 import { SummaryBar, type FilterKey, type SummaryCounts } from './components/SummaryBar';
-import { SAMPLE_DATA } from './data/sampleData';
+import { QUICK_SAMPLE_10, SAMPLE_DATA } from './data/sampleData';
 import { deduplicateRawInput } from './lib/dedupe';
 import { processIdentifiers } from './lib/pipeline';
 import { buildTsv, downloadCsvFile } from './utils/export';
@@ -30,6 +31,7 @@ const FILTER_PILLS: Array<{ key: FilterKey; label: string }> = [
 
 const THEME_STORAGE_KEY = 'cin-checker-theme';
 const INPUT_STORAGE_KEY = 'cin_checker_input_v1';
+const PAGE_SIZE = 50;
 
 function isMacPlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -47,6 +49,7 @@ export function App() {
   const [smartExtract, setSmartExtract] = useState<boolean>(true);
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [copied, setCopied] = useState<boolean>(false);
   const [sampleLoaded, setSampleLoaded] = useState<boolean>(false);
   const [validatedPulse, setValidatedPulse] = useState<boolean>(false);
@@ -103,11 +106,21 @@ export function App() {
     llps: batch.stats.llps,
   };
 
-  // Display at least 8 line numbers in the subtle gutter for a clean, roomy editor feel
-  const visualLineCount = useMemo(() => {
-    const rawLines = rawInput.split(/\r?\n/).length;
-    return Math.max(rawLines, 8);
+  // Count actual entered lines (0 when blank/whitespace-only)
+  const enteredLineCount = useMemo(() => {
+    if (rawInput.trim().length === 0) return 0;
+    return rawInput.split(/\r?\n/).length;
   }, [rawInput]);
+
+  // Display at least 8 line numbers in a single fast <pre> node for smooth 2,000+ line editing
+  const gutterText = useMemo(() => {
+    const visualLineCount = Math.max(enteredLineCount, 8);
+    const lines = new Array<string>(visualLineCount);
+    for (let i = 0; i < visualLineCount; i += 1) {
+      lines[i] = String(i + 1);
+    }
+    return lines.join('\n');
+  }, [enteredLineCount]);
 
   const filteredResults = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -142,6 +155,24 @@ export function App() {
     });
   }, [parsedResults, activeFilter, searchQuery]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredResults.length / PAGE_SIZE));
+  const safePage = Math.min(Math.max(currentPage, 1), totalPages);
+
+  const paginatedResults = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredResults.slice(start, start + PAGE_SIZE);
+  }, [filteredResults, safePage]);
+
+  const handleSelectFilter = (filter: FilterKey) => {
+    setActiveFilter(filter);
+    setCurrentPage(1);
+  };
+
+  const handleSearchChange = (value: string) => {
+    setSearchQuery(value);
+    setCurrentPage(1);
+  };
+
   const handleTextareaScroll = () => {
     if (gutterRef.current && textareaRef.current) {
       gutterRef.current.scrollTop = textareaRef.current.scrollTop;
@@ -166,7 +197,7 @@ export function App() {
   const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape' && searchQuery.length > 0) {
       e.preventDefault();
-      setSearchQuery('');
+      handleSearchChange('');
     }
   };
 
@@ -174,6 +205,16 @@ export function App() {
     setRawInput(SAMPLE_DATA);
     setActiveFilter('all');
     setSearchQuery('');
+    setCurrentPage(1);
+    setSampleLoaded(true);
+    window.setTimeout(() => setSampleLoaded(false), 1600);
+  };
+
+  const handleLoadQuickSample = () => {
+    setRawInput(QUICK_SAMPLE_10);
+    setActiveFilter('all');
+    setSearchQuery('');
+    setCurrentPage(1);
     setSampleLoaded(true);
     window.setTimeout(() => setSampleLoaded(false), 1600);
   };
@@ -182,6 +223,7 @@ export function App() {
     const { cleanedInput, removedCount } = deduplicateRawInput(rawInput, smartExtract);
     if (removedCount > 0) {
       setRawInput(cleanedInput);
+      setCurrentPage(1);
     }
   };
 
@@ -189,6 +231,7 @@ export function App() {
     setRawInput('');
     setActiveFilter('all');
     setSearchQuery('');
+    setCurrentPage(1);
     try {
       window.localStorage.removeItem(INPUT_STORAGE_KEY);
     } catch {
@@ -200,6 +243,7 @@ export function App() {
   const handleResetFilters = () => {
     setActiveFilter('all');
     setSearchQuery('');
+    setCurrentPage(1);
   };
 
   const handleCopyTable = async () => {
@@ -272,7 +316,7 @@ export function App() {
           <SummaryBar
             counts={counts}
             activeFilter={activeFilter}
-            onSelectFilter={setActiveFilter}
+            onSelectFilter={handleSelectFilter}
           />
 
           {/* Input Card with Smart Extract Toggle, Line-Number Gutter & Shortcut Hint */}
@@ -286,7 +330,8 @@ export function App() {
                   Identifiers
                 </label>
                 <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {parsedResults.length} {parsedResults.length === 1 ? 'entry' : 'entries'}
+                  {enteredLineCount.toLocaleString()}{' '}
+                  {enteredLineCount === 1 ? 'line' : 'lines'} entered
                 </span>
 
                 {/* Smart Extract Toggle */}
@@ -385,12 +430,10 @@ export function App() {
               <div
                 ref={gutterRef}
                 aria-hidden="true"
-                className="w-11 shrink-0 overflow-hidden border-r border-[#E2E8F0] bg-slate-100/70 py-3 pr-2.5 text-right font-mono text-xs leading-6 text-slate-400 select-none dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-600"
+                className="w-12 shrink-0 overflow-hidden border-r border-[#E2E8F0] bg-slate-100/70 py-3 pr-2.5 text-right font-mono text-xs leading-6 text-slate-400 select-none dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-600"
                 style={{ maxHeight: '360px' }}
               >
-                {Array.from({ length: visualLineCount }, (_, idx) => (
-                  <div key={idx}>{idx + 1}</div>
-                ))}
+                <pre className="m-0 font-mono text-xs leading-6">{gutterText}</pre>
               </div>
               <textarea
                 ref={textareaRef}
@@ -450,7 +493,7 @@ export function App() {
                   <button
                     key={pill.key}
                     type="button"
-                    onClick={() => setActiveFilter(pill.key)}
+                    onClick={() => handleSelectFilter(pill.key)}
                     aria-pressed={isActive}
                     className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:min-h-0 cursor-pointer ${
                       isActive
@@ -494,7 +537,7 @@ export function App() {
                 <input
                   type="text"
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onChange={(e) => handleSearchChange(e.target.value)}
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search code, state, year..."
                   aria-label="Search parsed results (press Escape to clear)"
@@ -503,7 +546,7 @@ export function App() {
                 {searchQuery ? (
                   <button
                     type="button"
-                    onClick={() => setSearchQuery('')}
+                    onClick={() => handleSearchChange('')}
                     aria-label="Clear search"
                     title="Clear search (Esc)"
                     className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded text-slate-400 hover:text-slate-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer dark:hover:text-slate-200"
@@ -525,6 +568,7 @@ export function App() {
                   type="button"
                   onClick={handleCopyTable}
                   disabled={filteredResults.length === 0}
+                  title={`Copy all ${filteredResults.length.toLocaleString()} filtered rows`}
                   className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:flex-initial sm:py-1.5 cursor-pointer ${
                     copied
                       ? 'border-emerald-300 bg-emerald-50 text-[#059669] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-400'
@@ -547,6 +591,7 @@ export function App() {
                   type="button"
                   onClick={handleDownloadCsv}
                   disabled={filteredResults.length === 0}
+                  title={`Download all ${filteredResults.length.toLocaleString()} filtered rows as CSV`}
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:flex-initial sm:py-1.5 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -572,11 +617,22 @@ export function App() {
               </p>
             )}
             <ResultsTable
-              rows={filteredResults}
+              rows={paginatedResults}
               totalCount={parsedResults.length}
               onResetFilters={handleResetFilters}
-              onLoadSample={handleLoadSample}
+              onLoadQuickSample={handleLoadQuickSample}
             />
+            {filteredResults.length > 0 && (
+              <PaginationBar
+                currentPage={safePage}
+                pageSize={PAGE_SIZE}
+                totalItems={filteredResults.length}
+                onPageChange={(nextPage) => {
+                  setCurrentPage(nextPage);
+                  resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+              />
+            )}
           </section>
         </main>
 
