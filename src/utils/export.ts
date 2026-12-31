@@ -1,4 +1,4 @@
-import type { ParsedIdentifier } from './validator';
+import type { ParsedIdentifier } from '../lib/types';
 
 export const TABLE_HEADERS = [
   'Status / Identifier',
@@ -59,6 +59,9 @@ export function buildCsv(rows: ParsedIdentifier[]): string {
     'State',
     'NIC Code',
     'Error Details',
+    'Line Number',
+    'Normalized From',
+    'Duplicate Of Line',
   ];
 
   const csvRows = rows.map((item) => {
@@ -87,6 +90,9 @@ export function buildCsv(rows: ParsedIdentifier[]): string {
       item.stateCode ? `${item.stateCode}${item.stateName ? ` (${item.stateName})` : ''}` : '',
       item.nicCode ?? '',
       item.errors.join('; '),
+      String(item.lineNumber),
+      item.wasNormalized ? item.raw : '',
+      item.duplicateOfLine !== null ? String(item.duplicateOfLine) : '',
     ]
       .map(escapeCsvCell)
       .join(',');

@@ -1,4 +1,4 @@
-import { AlertCircle, Building2, CheckCircle2, Hash, Landmark } from 'lucide-react';
+import { AnimatedNumber } from './AnimatedNumber';
 
 export type FilterKey = 'all' | 'valid' | 'invalid' | 'companies' | 'llps';
 
@@ -21,65 +21,69 @@ export function SummaryBar({ counts, activeFilter, onSelectFilter }: SummaryBarP
     key: FilterKey;
     label: string;
     value: number;
-    icon: typeof Hash;
-    accent: string;
-    activeRing: string;
-    iconBg: string;
+    topBar: string;
+    dotColor: string;
+    valueColor: string;
+    activeClass: string;
   }> = [
     {
       key: 'all',
       label: 'Total',
       value: counts.total,
-      icon: Hash,
-      accent: 'text-slate-900',
-      activeRing: 'border-slate-400 ring-2 ring-slate-200',
-      iconBg: 'bg-slate-100 text-slate-600',
+      topBar: 'bg-[#4F46E5]',
+      dotColor: 'bg-[#4F46E5]',
+      valueColor: 'text-[#0F172A] dark:text-white',
+      activeClass:
+        'border-indigo-300 ring-2 ring-[#4F46E5]/15 dark:border-indigo-400/60 dark:ring-indigo-500/25',
     },
     {
       key: 'valid',
       label: 'Valid',
       value: counts.valid,
-      icon: CheckCircle2,
-      accent: 'text-emerald-700',
-      activeRing: 'border-emerald-400 ring-2 ring-emerald-100',
-      iconBg: 'bg-emerald-50 text-emerald-600',
+      topBar: 'bg-[#059669]',
+      dotColor: 'bg-[#059669]',
+      valueColor: 'text-[#059669] dark:text-emerald-400',
+      activeClass:
+        'border-emerald-300 ring-2 ring-[#059669]/15 dark:border-emerald-400/60 dark:ring-emerald-500/25',
     },
     {
       key: 'invalid',
       label: 'Invalid',
       value: counts.invalid,
-      icon: AlertCircle,
-      accent: 'text-rose-700',
-      activeRing: 'border-rose-400 ring-2 ring-rose-100',
-      iconBg: 'bg-rose-50 text-rose-600',
+      topBar: 'bg-[#E11D48]',
+      dotColor: 'bg-[#E11D48]',
+      valueColor: 'text-[#E11D48] dark:text-rose-400',
+      activeClass:
+        'border-rose-300 ring-2 ring-[#E11D48]/15 dark:border-rose-400/60 dark:ring-rose-500/25',
     },
     {
       key: 'companies',
       label: 'Companies',
       value: counts.companies,
-      icon: Building2,
-      accent: 'text-indigo-700',
-      activeRing: 'border-indigo-400 ring-2 ring-indigo-100',
-      iconBg: 'bg-indigo-50 text-indigo-600',
+      topBar: 'bg-[#2563EB]',
+      dotColor: 'bg-[#2563EB]',
+      valueColor: 'text-[#2563EB] dark:text-blue-400',
+      activeClass:
+        'border-blue-300 ring-2 ring-[#2563EB]/15 dark:border-blue-400/60 dark:ring-blue-500/25',
     },
     {
       key: 'llps',
       label: 'LLPs',
       value: counts.llps,
-      icon: Landmark,
-      accent: 'text-amber-700',
-      activeRing: 'border-amber-400 ring-2 ring-amber-100',
-      iconBg: 'bg-amber-50 text-amber-600',
+      topBar: 'bg-[#D97706]',
+      dotColor: 'bg-[#D97706]',
+      valueColor: 'text-[#D97706] dark:text-amber-400',
+      activeClass:
+        'border-amber-300 ring-2 ring-[#D97706]/15 dark:border-amber-400/60 dark:ring-amber-500/25',
     },
   ];
 
   return (
     <section
       aria-label="Validation summary"
-      className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5"
+      className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
     >
       {cards.map((card) => {
-        const Icon = card.icon;
         const isActive = activeFilter === card.key;
         return (
           <button
@@ -87,18 +91,34 @@ export function SummaryBar({ counts, activeFilter, onSelectFilter }: SummaryBarP
             type="button"
             onClick={() => onSelectFilter(card.key)}
             aria-pressed={isActive}
-            className={`group flex items-center justify-between rounded-xl border bg-white px-4 py-3 text-left transition-all cursor-pointer hover:border-slate-300 ${
-              isActive ? card.activeRing : 'border-slate-200 shadow-xs'
+            className={`group relative overflow-hidden rounded-xl border bg-white px-5 py-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 cursor-pointer dark:bg-slate-900 ${
+              isActive
+                ? card.activeClass
+                : 'border-[#E2E8F0] hover:border-slate-300 dark:border-slate-800 dark:hover:border-slate-700'
             }`}
           >
-            <div>
-              <p className="text-xs font-medium text-slate-500">{card.label}</p>
-              <p className={`mt-0.5 text-2xl font-semibold tabular-nums tracking-tight ${card.accent}`}>
-                {card.value}
-              </p>
+            {/* Subtle top accent bar */}
+            <span
+              aria-hidden="true"
+              className={`absolute inset-x-0 top-0 h-[3px] transition-opacity duration-200 ${card.topBar} ${
+                isActive ? 'opacity-100' : 'opacity-55 group-hover:opacity-100'
+              }`}
+            />
+
+            <div className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className={`h-1.5 w-1.5 rounded-full ${card.dotColor} ${
+                  isActive ? 'scale-125' : 'opacity-80'
+                } transition-transform`}
+              />
+              <span className="text-xs font-medium tracking-wide text-slate-500 dark:text-slate-400">
+                {card.label}
+              </span>
             </div>
-            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${card.iconBg}`}>
-              <Icon className="h-4 w-4" aria-hidden="true" />
+
+            <div className={`mt-2 text-3xl font-bold tracking-tight ${card.valueColor}`}>
+              <AnimatedNumber value={card.value} />
             </div>
           </button>
         );

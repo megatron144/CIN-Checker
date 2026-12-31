@@ -7,7 +7,7 @@ interface SegmentedCodeProps {
 
 export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
   return (
-    <span className="inline-flex flex-wrap items-center font-mono text-[13px] font-medium tracking-wide leading-tight select-all">
+    <span className="inline-flex flex-wrap items-center font-mono text-[13px] font-medium tracking-[0.02em] leading-tight">
       {segments.map((segment, index) => {
         if (segment.valid) {
           return (
@@ -16,8 +16,8 @@ export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
               title={segment.label}
               className={
                 isValid
-                  ? 'text-slate-900'
-                  : 'text-slate-700'
+                  ? 'text-[#0F172A] dark:text-slate-100'
+                  : 'text-slate-600 dark:text-slate-300'
               }
             >
               {segment.text}
@@ -29,7 +29,7 @@ export function SegmentedCode({ segments, isValid }: SegmentedCodeProps) {
           <span
             key={`${index}-${segment.label}`}
             title={segment.error ?? `Invalid ${segment.label.toLowerCase()}`}
-            className="mx-[1px] rounded-[3px] bg-rose-100 px-[2px] font-semibold text-rose-700 ring-1 ring-inset ring-rose-300 underline decoration-rose-500 decoration-2 underline-offset-2"
+            className="mx-[1px] rounded-[4px] bg-rose-100 px-[3px] py-[1px] font-semibold text-[#E11D48] ring-1 ring-inset ring-rose-300 underline decoration-[#E11D48] decoration-2 underline-offset-2 dark:bg-rose-500/20 dark:text-rose-300 dark:ring-rose-500/40 dark:decoration-rose-400"
           >
             {segment.text}
           </span>
