@@ -29,6 +29,7 @@ const FILTER_PILLS: Array<{ key: FilterKey; label: string }> = [
 ];
 
 const THEME_STORAGE_KEY = 'cin-checker-theme';
+const INPUT_STORAGE_KEY = 'cin_checker_input_v1';
 
 function isMacPlatform(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -36,7 +37,13 @@ function isMacPlatform(): boolean {
 }
 
 export function App() {
-  const [rawInput, setRawInput] = useState<string>('');
+  const [rawInput, setRawInput] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(INPUT_STORAGE_KEY) ?? '';
+    } catch {
+      return '';
+    }
+  });
   const [smartExtract, setSmartExtract] = useState<boolean>(true);
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -69,6 +76,18 @@ export function App() {
       // Ignore storage errors in restricted browsing contexts
     }
   }, [isDark]);
+
+  useEffect(() => {
+    try {
+      if (rawInput.length > 0) {
+        window.localStorage.setItem(INPUT_STORAGE_KEY, rawInput);
+      } else {
+        window.localStorage.removeItem(INPUT_STORAGE_KEY);
+      }
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
+  }, [rawInput]);
 
   const batch = useMemo(
     () => processIdentifiers(rawInput, { smartExtract }),
@@ -170,6 +189,11 @@ export function App() {
     setRawInput('');
     setActiveFilter('all');
     setSearchQuery('');
+    try {
+      window.localStorage.removeItem(INPUT_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors in restricted browsing contexts
+    }
     textareaRef.current?.focus();
   };
 
@@ -206,22 +230,22 @@ export function App() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-[#0F172A] transition-colors dark:bg-[#0B1120] dark:text-slate-100">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div className="min-h-screen overflow-x-hidden bg-[#F8FAFC] text-[#0F172A] transition-colors dark:bg-[#0B1120] dark:text-slate-100">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         {/* Clean Header */}
-        <header className="mb-8 flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3.5">
+        <header className="mb-6 flex items-start justify-between gap-3 sm:mb-8 sm:gap-4">
+          <div className="flex min-w-0 items-start gap-3 sm:gap-3.5">
             <img
               src="/favicon.svg"
               alt=""
               aria-hidden="true"
-              className="mt-0.5 h-10 w-10 shrink-0 rounded-xl shadow-sm ring-1 ring-slate-200/80 dark:ring-slate-700"
+              className="mt-0.5 h-9 w-9 shrink-0 rounded-xl shadow-sm ring-1 ring-slate-200/80 sm:h-10 sm:w-10 dark:ring-slate-700"
             />
-            <div>
-              <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] sm:text-[28px] dark:text-white">
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold tracking-tight text-[#0F172A] sm:text-[28px] dark:text-white">
                 CIN &amp; LLPIN Checker
               </h1>
-              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs leading-relaxed text-slate-500 sm:text-sm dark:text-slate-400">
                 Validate Indian Corporate Identity Numbers and LLPINs against MCA structure rules and inspect every segment instantly.
               </p>
             </div>
@@ -233,7 +257,7 @@ export function App() {
             onClick={() => setIsDark((prev) => !prev)}
             aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
             title={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 active:scale-95 cursor-pointer dark:border-slate-800 dark:bg-slate-900 dark:text-amber-400 dark:hover:border-slate-700 dark:hover:text-amber-300 dark:focus-visible:ring-offset-[#0B1120]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E2E8F0] bg-white text-slate-600 shadow-sm transition hover:border-slate-300 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 active:scale-95 cursor-pointer sm:h-10 sm:w-10 dark:border-slate-800 dark:bg-slate-900 dark:text-amber-400 dark:hover:border-slate-700 dark:hover:text-amber-300 dark:focus-visible:ring-offset-[#0B1120]"
           >
             {isDark ? (
               <Sun className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -272,7 +296,7 @@ export function App() {
                   aria-checked={smartExtract}
                   onClick={() => setSmartExtract((prev) => !prev)}
                   title="Automatically extract CINs and LLPINs from messy CSV, Excel, or mixed text"
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer ${
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:min-h-0 sm:px-2.5 sm:py-0.5 cursor-pointer ${
                     smartExtract
                       ? 'border-indigo-200 bg-indigo-50 text-[#4F46E5] dark:border-indigo-500/40 dark:bg-indigo-500/15 dark:text-indigo-300'
                       : 'border-[#E2E8F0] bg-[#F8FAFC] text-slate-500 hover:text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400'
@@ -295,11 +319,11 @@ export function App() {
                 </button>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
                 <button
                   type="button"
                   onClick={handleLoadSample}
-                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] active:scale-[0.98] cursor-pointer ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] active:scale-[0.98] sm:min-h-0 sm:flex-initial sm:py-1.5 cursor-pointer ${
                     sampleLoaded
                       ? 'border-emerald-300 bg-emerald-50 text-[#059669] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-400'
                       : 'border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-50 hover:text-[#0F172A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
@@ -322,7 +346,7 @@ export function App() {
                   type="button"
                   onClick={handleClear}
                   disabled={rawInput.length === 0}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-50 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:px-3 sm:py-1.5 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Clear</span>
@@ -332,7 +356,7 @@ export function App() {
                   type="button"
                   onClick={triggerValidateAction}
                   disabled={parsedResults.length === 0}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 active:scale-[0.98] cursor-pointer dark:focus-visible:ring-offset-slate-900 ${
+                  className={`inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold shadow-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-45 active:scale-[0.98] sm:min-h-0 sm:w-auto sm:py-1.5 cursor-pointer dark:focus-visible:ring-offset-slate-900 ${
                     validatedPulse
                       ? 'bg-[#059669] text-white'
                       : 'bg-[#4F46E5] text-white hover:bg-[#4338CA]'
@@ -428,7 +452,7 @@ export function App() {
                     type="button"
                     onClick={() => setActiveFilter(pill.key)}
                     aria-pressed={isActive}
-                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer ${
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] sm:min-h-0 cursor-pointer ${
                       isActive
                         ? 'bg-[#0F172A] text-white shadow-sm dark:bg-[#4F46E5] dark:text-white'
                         : 'bg-[#F8FAFC] text-slate-600 ring-1 ring-inset ring-[#E2E8F0] hover:bg-slate-100 hover:text-[#0F172A] dark:bg-slate-800/70 dark:text-slate-300 dark:ring-slate-700/80 dark:hover:bg-slate-800 dark:hover:text-white'
@@ -453,7 +477,7 @@ export function App() {
                 <button
                   type="button"
                   onClick={handleRemoveDuplicates}
-                  className="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-xs font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-[#D97706] shadow-xs transition hover:bg-amber-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 sm:ml-1 sm:min-h-0 sm:px-2.5 cursor-pointer dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300 dark:hover:bg-amber-500/25"
                 >
                   <CopyMinus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Remove duplicates ({batch.stats.duplicates})</span>
@@ -474,7 +498,7 @@ export function App() {
                   onKeyDown={handleSearchKeyDown}
                   placeholder="Search code, state, year..."
                   aria-label="Search parsed results (press Escape to clear)"
-                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pr-12 pl-8.5 text-xs text-[#0F172A] placeholder:text-slate-400 transition focus:border-[#4F46E5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#4F46E5]/10 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950"
+                  className="min-h-[44px] w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-2 pr-12 pl-8.5 text-xs text-[#0F172A] placeholder:text-slate-400 transition focus:border-[#4F46E5] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#4F46E5]/10 sm:min-h-0 sm:py-1.5 dark:border-slate-700 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-indigo-400 dark:focus:bg-slate-950"
                 />
                 {searchQuery ? (
                   <button
@@ -501,7 +525,7 @@ export function App() {
                   type="button"
                   onClick={handleCopyTable}
                   disabled={filteredResults.length === 0}
-                  className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-initial cursor-pointer ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:flex-initial sm:py-1.5 cursor-pointer ${
                     copied
                       ? 'border-emerald-300 bg-emerald-50 text-[#059669] dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-400'
                       : 'border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-50 hover:text-[#0F172A] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
@@ -523,7 +547,7 @@ export function App() {
                   type="button"
                   onClick={handleDownloadCsv}
                   disabled={filteredResults.length === 0}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:flex-initial cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-50 hover:text-[#0F172A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] disabled:cursor-not-allowed disabled:opacity-40 sm:min-h-0 sm:flex-initial sm:py-1.5 cursor-pointer dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   <Download className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Download CSV</span>

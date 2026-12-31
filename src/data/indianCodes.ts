@@ -43,6 +43,7 @@ export const INDIAN_STATE_CODES: Record<string, string> = {
   TS: 'Telangana',
   UK: 'Uttarakhand',
   UP: 'Uttar Pradesh',
+  UR: 'Uttarakhand',
   UT: 'Uttarakhand',
   WB: 'West Bengal',
 };

@@ -17,7 +17,7 @@ function getSegmentMeta(
 ): SegmentMeta {
   if (!segment.valid) {
     let title = segment.label;
-    let position = `SEG ${index + 1}`;
+    let position: string;
 
     if (item.entityType === 'Company') {
       if (index === 0) {

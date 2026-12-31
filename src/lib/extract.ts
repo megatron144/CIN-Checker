@@ -167,7 +167,7 @@ export function extractIdentifiersSmart(input: string): ExtractionResult {
           cleanedCell.length >= 6 &&
           cleanedCell.length <= 25 &&
           !/\s/.test(cleanedCell) &&
-          /^[A-Za-z0-9\-]+$/.test(cleanedCell) &&
+          /^[A-Za-z0-9-]+$/.test(cleanedCell) &&
           /[A-Za-z]/.test(cleanedCell) &&
           /\d/.test(cleanedCell) &&
           // Require either hyphenated code or CIN/LLPIN-like start (letter followed by letters/digits)

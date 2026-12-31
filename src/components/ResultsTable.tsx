@@ -434,27 +434,27 @@ export function ResultsTable({
                   />
                 </div>
 
-                {/* Identifier + copy + verify icons */}
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] px-3 py-2 dark:bg-slate-800/70">
-                  <div className="min-w-0 break-all">
+                {/* Identifier + copy + verify icons (fits 21-char CIN cleanly on 375px) */}
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg bg-[#F8FAFC] px-2.5 py-2 dark:bg-slate-800/70">
+                  <div className="min-w-0 overflow-hidden break-all text-[12px] [&>span]:text-[12px] [&>span]:tracking-normal">
                     <SegmentedCode segments={item.segments} isValid={item.isValid} />
                   </div>
-                  <div className="flex shrink-0 items-center gap-1">
+                  <div className="flex shrink-0 items-center gap-0.5">
                     <button
                       type="button"
                       onClick={(e) => handleCopyCode(e, item.id, item.value)}
                       title={`Copy ${item.value}`}
                       aria-label={`Copy ${item.value}`}
-                      className={`inline-flex h-7 w-7 items-center justify-center rounded-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer ${
+                      className={`inline-flex h-11 w-11 items-center justify-center rounded-lg transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] cursor-pointer ${
                         isCopied
                           ? 'bg-emerald-100 text-[#059669] dark:bg-emerald-500/20 dark:text-emerald-400'
                           : 'text-slate-400 hover:bg-slate-200/70 hover:text-slate-700 dark:text-slate-500 dark:hover:bg-slate-700 dark:hover:text-slate-200'
                       }`}
                     >
                       {isCopied ? (
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Check className="h-4 w-4" aria-hidden="true" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                        <Copy className="h-4 w-4" aria-hidden="true" />
                       )}
                     </button>
 
@@ -466,9 +466,9 @@ export function ResultsTable({
                         onClick={(e) => e.stopPropagation()}
                         title="Verify on FileSure / MCA"
                         aria-label={`Verify ${item.value} on FileSure / MCA`}
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition hover:bg-indigo-50 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:text-slate-500 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-400 transition hover:bg-indigo-50 hover:text-[#4F46E5] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4F46E5] dark:text-slate-500 dark:hover:bg-indigo-500/20 dark:hover:text-indigo-300"
                       >
-                        <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
                       </a>
                     )}
                   </div>
